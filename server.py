@@ -92,10 +92,53 @@ ILLER = [
     ("Zonguldak", 41.45, 31.79),
 ]
 
+# Genişletilmiş Ürün Listesi: (kod, görünen_ad, hedef_nem_yuzde)
+URUNLER = [
+    ("bugday", "Buğday", 30),
+    ("arpa", "Arpa", 28),
+    ("yulaf", "Yulaf", 32),
+    ("cavdar", "Çavdar", 28),
+    ("misir", "Mısır", 38),
+    ("celtik", "Çeltik (Pirinç)", 60),
+    ("pamuk", "Pamuk", 35),
+    ("aycicegi", "Ayçiçeği", 32),
+    ("seker_pancari", "Şeker Pancarı", 40),
+    ("soya", "Soya", 36),
+    ("patates", "Patates", 42),
+    ("sogan", "Soğan", 38),
+    ("sarimsak", "Sarımsak", 34),
+    ("domates", "Domates", 45),
+    ("biber", "Biber", 42),
+    ("patlican", "Patlıcan", 44),
+    ("salatalik", "Salatalık", 48),
+    ("kabak", "Kabak", 42),
+    ("karpuz", "Karpuz", 35),
+    ("kavun", "Kavun", 34),
+    ("mercimek", "Mercimek", 26),
+    ("nohut", "Nohut", 25),
+    ("fasulye", "Fasulye", 40),
+    ("uzum", "Üzüm", 28),
+    ("elma", "Elma", 36),
+    ("kayisi", "Kayısı", 34),
+    ("kiraz", "Kiraz", 36),
+    ("cilek", "Çilek", 50),
+    ("findik", "Fındık", 40),
+    ("zeytin", "Zeytin", 25),
+    ("cay", "Çay", 55),
+    ("antep_fistigi", "Antep Fıstığı", 22),
+]
+
 CITY_OPTIONS_HTML = "\n".join(
     f'<option value="{lat},{lon}"{" selected" if name == "Diyarbakır" else ""}>{name} ({lat:.2f}, {lon:.2f})</option>'
     for name, lat, lon in ILLER
 )
+
+CROP_OPTIONS_HTML = "\n".join(
+    f'<option value="{kod}">{ad}</option>'
+    for kod, ad, _ in URUNLER
+)
+
+HEDEF_NEM_TABLOSU = {kod: nem for kod, _, nem in URUNLER}
 
 
 @mcp.tool()
@@ -183,16 +226,8 @@ async def calculate_irrigation_needs(
     """
     Ürün tipi, mevcut toprak nemi (%) ve yağış olasılığına (%) göre sulama önerisi ve su miktarı hesaplar.
     """
-    hedef_nem_tablosu = {
-        "bugday": 30,
-        "misir": 38,
-        "pamuk": 35,
-        "domates": 45,
-        "biber": 42,
-        "uzum": 28,
-    }
     urun = crop_type.lower().strip()
-    hedef = hedef_nem_tablosu.get(urun, 35)
+    hedef = HEDEF_NEM_TABLOSU.get(urun, 35)
 
     if rain_probability_percent >= 60:
         return {
@@ -228,7 +263,7 @@ async def calculate_irrigation_needs(
     }
 
 
-# --- WEB ARAYÜZÜ (81 İl Destekli) ---
+# --- WEB ARAYÜZÜ (81 İl & Genişletilmiş Ürün Destekli) ---
 
 DASHBOARD_HTML = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -246,7 +281,7 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
           <span>🌱</span> AgroSmart – Akıllı Tarım MCP Asistanı
         </h1>
         <p class="text-emerald-200 text-sm mt-1">
-          Open-Meteo Gerçek Zamanlı Veri Entegreli Claude MCP Sunucusu • 81 İl Destekli
+          Open-Meteo Gerçek Zamanlı Veri Entegreli Claude MCP Sunucusu • 81 İl & 32 Ürün Destekli
         </p>
       </div>
       <div class="flex items-center gap-2 bg-emerald-800/80 border border-emerald-700 rounded-xl px-4 py-2 text-sm">
@@ -312,12 +347,7 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
         <p class="text-xs text-slate-500 font-mono mt-1">calculate_irrigation_needs(...)</p>
         <div class="mt-4 space-y-2.5 text-sm">
           <select id="crop" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
-            <option value="bugday">Buğday</option>
-            <option value="misir">Mısır</option>
-            <option value="pamuk">Pamuk</option>
-            <option value="domates">Domates</option>
-            <option value="biber">Biber</option>
-            <option value="uzum">Üzüm</option>
+            {CROP_OPTIONS_HTML}
           </select>
           <div class="grid grid-cols-2 gap-2">
             <input id="moisture" type="number" value="22" placeholder="Nem (%)" class="border border-slate-300 rounded-lg px-3 py-1.5" />
@@ -335,7 +365,7 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
     </section>
 
     <footer class="text-center text-xs text-slate-500 pt-4">
-      İnternet Programcılığı Dersi • FastMCP + Open-Meteo API + Render • Türkiye 81 İl Destekli
+      İnternet Programcılığı Dersi • FastMCP + Open-Meteo API + Render • Türkiye 81 İl & 32 Ürün Destekli
     </footer>
   </main>
 
