@@ -263,7 +263,7 @@ async def calculate_irrigation_needs(
     }
 
 
-# --- WEB ARAYÜZÜ (81 İl & Genişletilmiş Ürün Destekli) ---
+# --- WEB ARAYÜZÜ (81 İl, 32 Ürün ve Açıklayıcı Etiketler) ---
 
 DASHBOARD_HTML = f"""<!DOCTYPE html>
 <html lang="tr">
@@ -312,9 +312,12 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
         <h3 class="text-lg font-bold text-slate-900">1. Hava Durumu Tahmini</h3>
         <p class="text-xs text-slate-500 font-mono mt-1">get_weather_forecast(lat, lon, days)</p>
         <div class="mt-4 space-y-3">
-          <select id="cityWeather" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            {CITY_OPTIONS_HTML}
-          </select>
+          <div>
+            <label for="cityWeather" class="block text-xs font-medium text-slate-600 mb-1">Şehir Seçimi (81 İl)</label>
+            <select id="cityWeather" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              {CITY_OPTIONS_HTML}
+            </select>
+          </div>
           <button onclick="testWeather()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 rounded-lg transition">
             Canlı Veriyi Getir
           </button>
@@ -329,9 +332,12 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
         <h3 class="text-lg font-bold text-slate-900">2. Toprak Nemi & Sıcaklığı</h3>
         <p class="text-xs text-slate-500 font-mono mt-1">get_soil_moisture(lat, lon)</p>
         <div class="mt-4 space-y-3">
-          <select id="citySoil" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            {CITY_OPTIONS_HTML}
-          </select>
+          <div>
+            <label for="citySoil" class="block text-xs font-medium text-slate-600 mb-1">Şehir Seçimi (81 İl)</label>
+            <select id="citySoil" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
+              {CITY_OPTIONS_HTML}
+            </select>
+          </div>
           <button onclick="testSoil()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 rounded-lg transition">
             Toprak Verisini Getir
           </button>
@@ -346,14 +352,26 @@ DASHBOARD_HTML = f"""<!DOCTYPE html>
         <h3 class="text-lg font-bold text-slate-900">3. Sulama Karar Desteği</h3>
         <p class="text-xs text-slate-500 font-mono mt-1">calculate_irrigation_needs(...)</p>
         <div class="mt-4 space-y-2.5 text-sm">
-          <select id="crop" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
-            {CROP_OPTIONS_HTML}
-          </select>
-          <div class="grid grid-cols-2 gap-2">
-            <input id="moisture" type="number" value="22" placeholder="Nem (%)" class="border border-slate-300 rounded-lg px-3 py-1.5" />
-            <input id="rain" type="number" value="15" placeholder="Yağış (%)" class="border border-slate-300 rounded-lg px-3 py-1.5" />
+          <div>
+            <label for="crop" class="block text-xs font-medium text-slate-600 mb-1">Ürün Seçimi (32 Ürün)</label>
+            <select id="crop" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+              {CROP_OPTIONS_HTML}
+            </select>
           </div>
-          <input id="area" type="number" value="10" placeholder="Alan (Dekar)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="moisture" class="block text-xs font-medium text-slate-600 mb-1">Toprak Nemi (%)</label>
+              <input id="moisture" type="number" value="22" placeholder="Örn: 22" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
+            </div>
+            <div>
+              <label for="rain" class="block text-xs font-medium text-slate-600 mb-1">Yağış Olasılığı (%)</label>
+              <input id="rain" type="number" value="15" placeholder="Örn: 15" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
+            </div>
+          </div>
+          <div>
+            <label for="area" class="block text-xs font-medium text-slate-600 mb-1">Tarla Alanı (Dekar / Dönüm)</label>
+            <input id="area" type="number" value="10" placeholder="Örn: 10" class="w-full border border-slate-300 rounded-lg px-3 py-1.5" />
+          </div>
           <button onclick="testIrrigation()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 rounded-lg transition">
             Sulama Hesapla
           </button>
