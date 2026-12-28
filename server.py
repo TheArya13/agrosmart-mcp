@@ -7,12 +7,101 @@ from starlette.responses import HTMLResponse, JSONResponse
 # AgroSmart MCP Sunucusu
 mcp = FastMCP("AgroSmart - Akıllı Tarım MCP Asistanı")
 
+# Türkiye'nin 81 İli ve Koordinatları
+ILLER = [
+    ("Adana", 37.00, 35.32),
+    ("Adıyaman", 37.76, 38.28),
+    ("Afyonkarahisar", 38.76, 30.54),
+    ("Ağrı", 39.72, 43.05),
+    ("Aksaray", 38.37, 34.03),
+    ("Amasya", 40.65, 35.83),
+    ("Ankara", 39.93, 32.85),
+    ("Antalya", 36.89, 30.71),
+    ("Ardahan", 41.11, 42.70),
+    ("Artvin", 41.18, 41.82),
+    ("Aydın", 37.84, 27.85),
+    ("Balıkesir", 39.65, 27.89),
+    ("Bartın", 41.64, 32.34),
+    ("Batman", 37.88, 41.13),
+    ("Bayburt", 40.26, 40.23),
+    ("Bilecik", 40.14, 29.98),
+    ("Bingöl", 38.88, 40.50),
+    ("Bitlis", 38.40, 42.11),
+    ("Bolu", 40.73, 31.61),
+    ("Burdur", 37.72, 30.29),
+    ("Bursa", 40.18, 29.06),
+    ("Çanakkale", 40.15, 26.41),
+    ("Çankırı", 40.60, 33.62),
+    ("Çorum", 40.55, 34.96),
+    ("Denizli", 37.78, 29.09),
+    ("Diyarbakır", 37.91, 40.23),
+    ("Düzce", 40.84, 31.16),
+    ("Edirne", 41.68, 26.56),
+    ("Elazığ", 38.68, 39.22),
+    ("Erzincan", 39.75, 39.49),
+    ("Erzurum", 39.90, 41.27),
+    ("Eskişehir", 39.78, 30.52),
+    ("Gaziantep", 37.07, 37.38),
+    ("Giresun", 40.91, 38.39),
+    ("Gümüşhane", 40.46, 39.48),
+    ("Hakkari", 37.57, 43.74),
+    ("Hatay", 36.20, 36.16),
+    ("Iğdır", 39.92, 44.04),
+    ("Isparta", 37.76, 30.55),
+    ("İstanbul", 41.01, 28.98),
+    ("İzmir", 38.42, 27.14),
+    ("Kahramanmaraş", 37.58, 36.93),
+    ("Karabük", 41.20, 32.62),
+    ("Karaman", 37.18, 33.22),
+    ("Kars", 40.60, 43.10),
+    ("Kastamonu", 41.38, 33.78),
+    ("Kayseri", 38.73, 35.48),
+    ("Kırıkkale", 39.85, 33.51),
+    ("Kırklareli", 41.73, 27.22),
+    ("Kırşehir", 39.15, 34.16),
+    ("Kilis", 36.72, 37.12),
+    ("Kocaeli", 40.77, 29.94),
+    ("Konya", 37.87, 32.48),
+    ("Kütahya", 39.42, 29.98),
+    ("Malatya", 38.35, 38.31),
+    ("Manisa", 38.61, 27.43),
+    ("Mardin", 37.31, 40.74),
+    ("Mersin", 36.80, 34.64),
+    ("Muğla", 37.22, 28.36),
+    ("Muş", 38.74, 41.49),
+    ("Nevşehir", 38.62, 34.71),
+    ("Niğde", 37.97, 34.68),
+    ("Ordu", 40.98, 37.88),
+    ("Osmaniye", 37.07, 36.25),
+    ("Rize", 41.02, 40.52),
+    ("Sakarya", 40.76, 30.40),
+    ("Samsun", 41.29, 36.33),
+    ("Siirt", 37.93, 41.94),
+    ("Sinop", 42.03, 35.15),
+    ("Sivas", 39.75, 37.02),
+    ("Şanlıurfa", 37.16, 38.79),
+    ("Şırnak", 37.52, 42.46),
+    ("Tekirdağ", 40.98, 27.51),
+    ("Tokat", 40.31, 36.55),
+    ("Trabzon", 41.00, 39.72),
+    ("Tunceli", 39.11, 39.55),
+    ("Uşak", 38.68, 29.41),
+    ("Van", 38.50, 43.38),
+    ("Yalova", 40.65, 29.27),
+    ("Yozgat", 39.82, 34.80),
+    ("Zonguldak", 41.45, 31.79),
+]
+
+CITY_OPTIONS_HTML = "\n".join(
+    f'<option value="{lat},{lon}"{" selected" if name == "Diyarbakır" else ""}>{name} ({lat:.2f}, {lon:.2f})</option>'
+    for name, lat, lon in ILLER
+)
+
 
 @mcp.tool()
 async def get_weather_forecast(latitude: float, longitude: float, days: int = 5) -> dict:
     """
     Verilen enlem ve boylam için Open-Meteo API üzerinden gerçek hava durumu tahmini getirir.
-    Örnek: Adana (37.0, 35.32), Bingöl (38.88, 40.50), Diyarbakır (37.91, 40.23).
     """
     days = max(1, min(days, 7))
     url = "https://api.open-meteo.com/v1/forecast"
@@ -139,9 +228,9 @@ async def calculate_irrigation_needs(
     }
 
 
-# --- WEB ARAYÜZÜ (Tarayıcıdan Açıldığında Görünür) ---
+# --- WEB ARAYÜZÜ (81 İl Destekli) ---
 
-DASHBOARD_HTML = """<!DOCTYPE html>
+DASHBOARD_HTML = f"""<!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
@@ -157,7 +246,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
           <span>🌱</span> AgroSmart – Akıllı Tarım MCP Asistanı
         </h1>
         <p class="text-emerald-200 text-sm mt-1">
-          Open-Meteo Gerçek Zamanlı Veri Entegreli Claude MCP Sunucusu
+          Open-Meteo Gerçek Zamanlı Veri Entegreli Claude MCP Sunucusu • 81 İl Destekli
         </p>
       </div>
       <div class="flex items-center gap-2 bg-emerald-800/80 border border-emerald-700 rounded-xl px-4 py-2 text-sm">
@@ -189,10 +278,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <p class="text-xs text-slate-500 font-mono mt-1">get_weather_forecast(lat, lon, days)</p>
         <div class="mt-4 space-y-3">
           <select id="cityWeather" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <option value="37.91,40.23">Diyarbakır (37.91, 40.23)</option>
-            <option value="38.88,40.50">Bingöl (38.88, 40.50)</option>
-            <option value="37.00,35.32">Adana (37.00, 35.32)</option>
-            <option value="39.93,32.85">Ankara (39.93, 32.85)</option>
+            {CITY_OPTIONS_HTML}
           </select>
           <button onclick="testWeather()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 rounded-lg transition">
             Canlı Veriyi Getir
@@ -209,10 +295,7 @@ DASHBOARD_HTML = """<!DOCTYPE html>
         <p class="text-xs text-slate-500 font-mono mt-1">get_soil_moisture(lat, lon)</p>
         <div class="mt-4 space-y-3">
           <select id="citySoil" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm">
-            <option value="37.91,40.23">Diyarbakır (37.91, 40.23)</option>
-            <option value="38.88,40.50">Bingöl (38.88, 40.50)</option>
-            <option value="37.00,35.32">Adana (37.00, 35.32)</option>
-            <option value="39.93,32.85">Ankara (39.93, 32.85)</option>
+            {CITY_OPTIONS_HTML}
           </select>
           <button onclick="testSoil()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 rounded-lg transition">
             Toprak Verisini Getir
@@ -252,60 +335,60 @@ DASHBOARD_HTML = """<!DOCTYPE html>
     </section>
 
     <footer class="text-center text-xs text-slate-500 pt-4">
-      İnternet Programcılığı Dersi • FastMCP + Open-Meteo API + Render
+      İnternet Programcılığı Dersi • FastMCP + Open-Meteo API + Render • Türkiye 81 İl Destekli
     </footer>
   </main>
 
   <script>
-    function copyUrl() {
+    function copyUrl() {{
       const url = document.getElementById("mcpUrl").innerText.trim();
       navigator.clipboard.writeText(url);
       alert("MCP bağlantı adresi kopyalandı: " + url);
-    }
+    }}
 
-    async function testWeather() {
+    async function testWeather() {{
       const [lat, lon] = document.getElementById("cityWeather").value.split(",");
       const box = document.getElementById("weatherResult");
       box.innerText = "Yükleniyor...";
-      const res = await fetch(`/api/weather?lat=${lat}&lon=${lon}&days=5`);
+      const res = await fetch(`/api/weather?lat=${{lat}}&lon=${{lon}}&days=5`);
       const data = await res.json();
       box.innerHTML = data.tahmin.map(d =>
         `<div class="py-1 border-b border-slate-200 last:border-0">
-          <strong>${d.tarih}</strong>: ${d.min_sicaklik_c}°C / ${d.max_sicaklik_c}°C • Yağış: %${d.yagis_olasiligi_yuzde} (${d.yagis_mm} mm)
+          <strong>${{d.tarih}}</strong>: ${{d.min_sicaklik_c}}°C / ${{d.max_sicaklik_c}}°C • Yağış: %${{d.yagis_olasiligi_yuzde}} (${{d.yagis_mm}} mm)
         </div>`
       ).join("");
-    }
+    }}
 
-    async function testSoil() {
+    async function testSoil() {{
       const [lat, lon] = document.getElementById("citySoil").value.split(",");
       const box = document.getElementById("soilResult");
       box.innerText = "Yükleniyor...";
-      const res = await fetch(`/api/soil?lat=${lat}&lon=${lon}`);
+      const res = await fetch(`/api/soil?lat=${{lat}}&lon=${{lon}}`);
       const d = await res.json();
       box.innerHTML = `
-        <div><strong>Saat:</strong> ${d.saat}</div>
-        <div><strong>Toprak Sıcaklığı:</strong> ${d.toprak_sicakligi_c} °C</div>
-        <div><strong>Kök Bölgesi Nemi:</strong> %${d.kok_bolgesi_nemi_yuzde}</div>
-        <div><strong>Durum:</strong> <span class="font-semibold text-emerald-700">${d.durum}</span></div>
+        <div><strong>Saat:</strong> ${{d.saat}}</div>
+        <div><strong>Toprak Sıcaklığı:</strong> ${{d.toprak_sicakligi_c}} °C</div>
+        <div><strong>Kök Bölgesi Nemi:</strong> %${{d.kok_bolgesi_nemi_yuzde}}</div>
+        <div><strong>Durum:</strong> <span class="font-semibold text-emerald-700">${{d.durum}}</span></div>
       `;
-    }
+    }}
 
-    async function testIrrigation() {
+    async function testIrrigation() {{
       const crop = document.getElementById("crop").value;
       const moisture = document.getElementById("moisture").value;
       const rain = document.getElementById("rain").value;
       const area = document.getElementById("area").value;
       const box = document.getElementById("irrigationResult");
       box.innerText = "Hesaplanıyor...";
-      const res = await fetch(`/api/irrigation?crop=${crop}&moisture=${moisture}&rain=${rain}&area=${area}`);
+      const res = await fetch(`/api/irrigation?crop=${{crop}}&moisture=${{moisture}}&rain=${{rain}}&area=${{area}}`);
       const d = await res.json();
       box.innerHTML = `
-        <div><strong>Öneri:</strong> <span class="font-bold text-emerald-700">${d.oneri}</span></div>
-        <div><strong>Önerilen Su:</strong> ${d.onerilen_su_mm} mm (${d.toplam_su_ton} ton)</div>
-        ${d.tavsiye_zaman ? `<div><strong>Tavsiye Zaman:</strong> ${d.tavsiye_zaman}</div>` : ""}
-        ${d.sebep ? `<div><strong>Sebep:</strong> ${d.sebep}</div>` : ""}
+        <div><strong>Öneri:</strong> <span class="font-bold text-emerald-700">${{d.oneri}}</span></div>
+        <div><strong>Önerilen Su:</strong> ${{d.onerilen_su_mm}} mm (${{d.toplam_su_ton}} ton)</div>
+        ${{d.tavsiye_zaman ? `<div><strong>Tavsiye Zaman:</strong> ${{d.tavsiye_zaman}}</div>` : ""}}
+        ${{d.sebep ? `<div><strong>Sebep:</strong> ${{d.sebep}}</div>` : ""}}
       `;
-    }
+    }}
   </script>
 </body>
 </html>
